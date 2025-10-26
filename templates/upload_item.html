@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Item - Lost & Found</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+<div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-lg">
+    <h2 class="text-3xl font-bold mb-6 text-indigo-600 text-center">Upload New Item</h2>
+
+    <form method="POST" enctype="multipart/form-data" class="space-y-4">
+        {{ form.hidden_tag() }}
+
+        <!-- Title -->
+        <div>
+            {{ form.title.label(class="block text-gray-700 font-medium") }}
+            {{ form.title(class="mt-1 w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500") }}
+            {% for error in form.title.errors %}
+                <span class="text-red-500 text-sm">{{ error }}</span>
+            {% endfor %}
+        </div>
+
+        <!-- Description -->
+        <div>
+            {{ form.description.label(class="block text-gray-700 font-medium") }}
+            {{ form.description(class="mt-1 w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500", rows="4") }}
+            {% for error in form.description.errors %}
+                <span class="text-red-500 text-sm">{{ error }}</span>
+            {% endfor %}
+        </div>
+
+        <!-- Image Upload -->
+        <div>
+            {{ form.image_file.label(class="block text-gray-700 font-medium") }}
+            {{ form.image_file(class="mt-1 w-full") }}
+            {% for error in form.image_file.errors %}
+                <span class="text-red-500 text-sm">{{ error }}</span>
+            {% endfor %}
+            <img id="preview" class="mt-2 max-h-48 rounded-lg hidden" />
+        </div>
+
+        <!-- Submit Button -->
+        <div>
+            {{ form.submit(class="w-full bg-indigo-600 text-white py-2 rounded-lg font-semibold hover:bg-indigo-700 transition") }}
+        </div>
+    </form>
+
+    <p class="mt-4 text-center text-gray-600">
+        <a href="{{ url_for('index') }}" class="text-indigo-600 font-medium hover:underline">Back to Dashboard</a>
+    </p>
+</div>
+
+<!-- Image Preview Script -->
+<script>
+    const fileInput = document.querySelector('input[type="file"]');
+    const preview = document.getElementById('preview');
+
+    fileInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.addEventListener('load', function() {
+                preview.setAttribute('src', this.result);
+                preview.classList.remove('hidden');
+            });
+            reader.readAsDataURL(file);
+        } else {
+            preview.setAttribute('src', '');
+            preview.classList.add('hidden');
+        }
+    });
+</script>
+
+</body>
+</html>

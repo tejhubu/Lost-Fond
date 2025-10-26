@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item Details - Lost & Found</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<!-- Navbar -->
+<nav class="bg-white shadow-md">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+        <a href="{{ url_for('index') }}" class="text-2xl font-bold text-indigo-600">Lost & Found</a>
+        <div class="space-x-4">
+            <a href="{{ url_for('upload_item') }}" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition">Upload Item</a>
+            <a href="{{ url_for('logout') }}" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Page Content -->
+<div class="flex justify-center py-10">
+    <div class="w-full max-w-3xl bg-white p-6 rounded-xl shadow-lg">
+
+        <!-- Item Details -->
+        <div class="mb-6">
+            <h2 class="text-3xl font-bold text-indigo-600 mb-2">{{ item.title }}</h2>
+            <p class="text-gray-700 mb-3">{{ item.description }}</p>
+            {% if item.image_file %}
+                <img src="{{ url_for('static', filename='uploads/' + item.image_file) }}" class="w-full max-h-96 object-cover rounded-lg mb-3">
+            {% endif %}
+            <p class="font-semibold text-gray-600">
+                Status: 
+                {% if item.solved %}
+                    <span class="text-green-600">Solved</span>
+                {% else %}
+                    <span class="text-red-600">Open</span>
+                {% endif %}
+            </p>
+            <p class="text-sm text-gray-500">Posted by: {{ item.owner.username }}</p>
+        </div>
+
+        <hr class="my-4">
+
+        <!-- Messages Section -->
+        <div class="mb-6">
+            <h3 class="text-xl font-semibold text-gray-800 mb-3">Messages</h3>
+            <div class="space-y-3 max-h-80 overflow-y-auto">
+                {% for msg in item.messages %}
+                    <div class="p-3 rounded-lg shadow-sm {% if msg.sender.id == current_user.id %}bg-indigo-100 text-indigo-900{% else %}bg-gray-100 text-gray-800{% endif %}">
+                        <p class="text-sm font-medium"><strong>{{ msg.sender.username }}:</strong></p>
+                        <p>{{ msg.content }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Send Message Form -->
+        <form method="POST" class="space-y-3">
+            {{ form.hidden_tag() }}
+            <div>
+                {{ form.content.label(class="block text-gray-700 font-medium") }}
+                {{ form.content(class="mt-1 w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500", rows="3") }}
+                {% for error in form.content.errors %}
+                    <span class="text-red-500 text-sm">{{ error }}</span>
+                {% endfor %}
+            </div>
+            <div>
+                {{ form.submit(class="bg-indigo-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-indigo-700 transition") }}
+            </div>
+        </form>
+
+        <p class="mt-4 text-center">
+            <a href="{{ url_for('index') }}" class="text-indigo-600 font-medium hover:underline">Back to Dashboard</a>
+        </p>
+    </div>
+</div>
+
+</body>
+</html>

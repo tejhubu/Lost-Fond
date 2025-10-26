@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lost & Found</title>
+
+  <!-- TailwindCSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    /* Card hover effect */
+    .card-hover {
+      transition: all 0.3s ease-in-out;
+    }
+    .card-hover:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    /* SOLVED overlay */
+    .solved {
+      position: relative;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    .solved::after {
+      content: "✔ Solved";
+      color: #16a34a;
+      font-weight: bold;
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 0.25rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+    }
+
+    /* Highlight border */
+    .highlighted {
+      border: 3px solid gold;
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-gray-100 via-indigo-50 to-blue-100 min-h-screen font-sans">
+
+  <!-- Navbar -->
+  <nav class="bg-white shadow-md fixed w-full top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <a href="{{ url_for('index') }}" class="text-2xl font-bold text-indigo-600 flex items-center gap-2 hover:scale-105 transition">
+        <i class="bi bi-search-heart-fill"></i> Lost & Found
+      </a>
+
+      <div class="flex items-center space-x-4">
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('upload_item') }}" class="flex items-center gap-1 text-gray-700 hover:text-indigo-600 transition">
+            <i class="bi bi-upload"></i> Upload
+          </a>
+          {% if current_user.is_admin %}
+          <a href="{{ url_for('admin_dashboard') }}" class="flex items-center gap-1 text-gray-700 hover:text-yellow-500 transition">
+            <i class="bi bi-shield-lock-fill"></i> Admin
+          </a>
+          {% endif %}
+          <a href="{{ url_for('logout') }}" class="flex items-center gap-1 text-gray-700 hover:text-red-500 transition">
+            <i class="bi bi-box-arrow-right"></i> Logout
+          </a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="flex items-center gap-1 text-gray-700 hover:text-indigo-600 transition">
+            <i class="bi bi-box-arrow-in-right"></i> Login
+          </a>
+          <a href="{{ url_for('register') }}" class="flex items-center gap-1 text-gray-700 hover:text-indigo-600 transition">
+            <i class="bi bi-person-plus-fill"></i> Register
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="max-w-7xl mx-auto mt-24 px-6">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="mb-4 p-4 rounded-lg {{ 'bg-green-100 text-green-800 border border-green-300' if category=='success' else 'bg-red-100 text-red-800 border border-red-300' }} shadow-md flex items-center gap-2">
+            <i class="bi {{ 'bi-check-circle-fill text-green-500' if category=='success' else 'bi-exclamation-triangle-fill text-red-500' }}"></i>
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- All Items Section -->
+  <section class="max-w-7xl mx-auto px-6 py-10">
+    <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Recently Lost & Found Items</h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+      {% for item in items %}
+        <div class="bg-white rounded-xl overflow-hidden shadow-lg card-hover relative {% if item.highlighted %}highlighted{% endif %} {% if item.solved %}solved{% endif %}">
+          {% if item.image_file %}
+            <img src="{{ url_for('static', filename='uploads/' + item.image_file) }}" alt="{{ item.title }}" class="w-full h-48 object-cover">
+          {% else %}
+            <div class="w-full h-48 bg-gray-200 flex items-center justify-center text-gray-500 text-lg">
+              <i class="bi bi-image"></i> No Image
+            </div>
+          {% endif %}
+
+          <div class="p-4">
+            <h3 class="text-xl font-semibold text-gray-800 mb-1 flex items-center justify-between">
+              {{ item.title }}
+              {% if item.highlighted %}
+                <i class="bi bi-star-fill text-yellow-400"></i>
+              {% endif %}
+            </h3>
+            <p class="text-gray-600 text-sm mb-2 line-clamp-2">{{ item.description }}</p>
+            <p class="text-xs text-gray-500 mb-3">Posted by: {{ item.owner.username }}</p>
+
+            <div class="flex justify-between items-center">
+              <a href="{{ url_for('item_detail', item_id=item.id) }}" class="bg-indigo-600 text-white px-3 py-1 rounded-lg text-sm hover:bg-indigo-700 transition flex items-center gap-1">
+                <i class="bi bi-chat-dots"></i> View / Chat
+              </a>
+
+              {% if item.solved %}
+                <span class="text-green-600 text-sm font-medium">Solved</span>
+              {% else %}
+                <span class="text-red-500 text-sm font-medium">Open</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+</body>
+</html>
